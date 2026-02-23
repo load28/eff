@@ -1,0 +1,16 @@
+{
+  "name": "eff",
+  "module": "index.ts",
+  "type": "module",
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.7.0",
+    "@types/bun": "latest",
+    "happy-dom": "^20.7.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "effect": "^3.19.19"
+  }
+}
