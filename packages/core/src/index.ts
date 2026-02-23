@@ -33,6 +33,9 @@ export type {
   HistoryManager,
 } from "./router/index.ts"
 
+// Layer 3b: Compiled Runtime Helpers
+export { _$show, _$for, _$insert, mountDom } from "./runtime.ts"
+
 // Utilities
 export { ref } from "./ref.ts"
 export type { Ref } from "./ref.ts"

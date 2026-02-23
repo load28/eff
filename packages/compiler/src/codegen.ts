@@ -250,6 +250,69 @@ export function setRefStmt(
   )
 }
 
+// --- _$show(condition, () => { ...stmts; return _el }) ---
+
+export function showCallExpr(
+  condition: ts.Expression,
+  renderStmts: ts.Statement[],
+  returnVar: string
+): ts.Expression {
+  return f.createCallExpression(
+    f.createIdentifier("_$show"),
+    undefined,
+    [
+      condition,
+      f.createArrowFunction(
+        undefined,
+        undefined,
+        [],
+        undefined,
+        f.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+        f.createBlock(
+          [
+            ...renderStmts,
+            f.createReturnStatement(f.createIdentifier(returnVar)),
+          ],
+          true
+        )
+      ),
+    ]
+  )
+}
+
+// --- _$for(each, (item, i) => { ...stmts; return _el }) ---
+
+export function forCallExpr(
+  eachExpr: ts.Expression,
+  params: string[],
+  renderStmts: ts.Statement[],
+  returnVar: string
+): ts.Expression {
+  return f.createCallExpression(
+    f.createIdentifier("_$for"),
+    undefined,
+    [
+      eachExpr,
+      f.createArrowFunction(
+        undefined,
+        undefined,
+        params.map((p) =>
+          f.createParameterDeclaration(undefined, undefined, p)
+        ),
+        undefined,
+        f.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+        f.createBlock(
+          [
+            ...renderStmts,
+            f.createReturnStatement(f.createIdentifier(returnVar)),
+          ],
+          true
+        )
+      ),
+    ]
+  )
+}
+
 // --- IIFE wrapper ---
 
 export function wrapIIFE(

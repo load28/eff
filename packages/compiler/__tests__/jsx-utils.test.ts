@@ -4,6 +4,7 @@ import {
   isComponent,
   isEventHandler,
   isReactiveExpression,
+  isControlFlow,
   generateVarName,
 } from "../src/jsx-utils.ts"
 
@@ -64,6 +65,26 @@ describe("isReactiveExpression", () => {
 
   test("ArrowFunction은 반응적이다 (함수를 넘기는 패턴)", () => {
     expect(isReactiveExpression(parseExpr("() => count()"))).toBe(true)
+  })
+})
+
+describe("isControlFlow", () => {
+  test("Show는 제어흐름 컴포넌트이다", () => {
+    expect(isControlFlow("Show")).toBe(true)
+  })
+
+  test("For는 제어흐름 컴포넌트이다", () => {
+    expect(isControlFlow("For")).toBe(true)
+  })
+
+  test("일반 컴포넌트는 제어흐름이 아니다", () => {
+    expect(isControlFlow("Counter")).toBe(false)
+    expect(isControlFlow("MyComponent")).toBe(false)
+  })
+
+  test("HTML 요소는 제어흐름이 아니다", () => {
+    expect(isControlFlow("div")).toBe(false)
+    expect(isControlFlow("span")).toBe(false)
   })
 })
 

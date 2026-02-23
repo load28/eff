@@ -1,16 +1,23 @@
 // eff Example App - Dev Server
 // Usage: bun run examples/app/dev.ts
 
+import { effPlugin } from "../../packages/compiler/src/plugin.ts"
+
 const PORT = 3000
 
 async function buildBundle() {
   const result = await Bun.build({
-    entrypoints: ["./examples/app/main.ts"],
+    entrypoints: ["./examples/app/main.tsx"],
     outdir: "./examples/app/dist",
     target: "browser",
     format: "esm",
     minify: false,
     sourcemap: "inline",
+    plugins: [
+      effPlugin({
+        runtimeImportPath: "../../packages/core/src/runtime.ts",
+      }),
+    ],
   })
 
   if (!result.success) {

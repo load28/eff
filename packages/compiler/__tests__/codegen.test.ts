@@ -9,6 +9,8 @@ import {
   reactiveTextStmt,
   eventListenerStmt,
   setRefStmt,
+  showCallExpr,
+  forCallExpr,
   wrapIIFE,
   printNode,
 } from "../src/codegen.ts"
@@ -103,6 +105,62 @@ describe("setRefStmt", () => {
     const refExpr = ts.factory.createIdentifier("inputRef")
     const stmt = setRefStmt("_el0", refExpr)
     expect(toCode(stmt)).toBe("inputRef.current = _el0;")
+  })
+})
+
+describe("showCallExpr", () => {
+  test("_$show 호출 코드를 생성한다", () => {
+    const condition = ts.factory.createArrowFunction(
+      undefined, undefined, [], undefined,
+      ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+      ts.factory.createCallExpression(ts.factory.createIdentifier("visible"), undefined, [])
+    )
+    const stmts = [createElementStmt("_el0", "span")]
+    const expr = showCallExpr(condition, stmts, "_el0")
+    const code = toCode(expr)
+    expect(code).toContain("_$show")
+    expect(code).toContain('document.createElement("span")')
+    expect(code).toContain("return _el0;")
+  })
+
+  test("condition 표현식을 첫 번째 인자로 전달한다", () => {
+    const condition = ts.factory.createArrowFunction(
+      undefined, undefined, [], undefined,
+      ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+      ts.factory.createTrue()
+    )
+    const expr = showCallExpr(condition, [], "_el0")
+    const code = toCode(expr)
+    expect(code).toContain("() => true")
+  })
+})
+
+describe("forCallExpr", () => {
+  test("_$for 호출 코드를 생성한다", () => {
+    const eachExpr = ts.factory.createArrowFunction(
+      undefined, undefined, [], undefined,
+      ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+      ts.factory.createCallExpression(ts.factory.createIdentifier("items"), undefined, [])
+    )
+    const stmts = [createElementStmt("_el0", "li")]
+    const expr = forCallExpr(eachExpr, ["item", "i"], stmts, "_el0")
+    const code = toCode(expr)
+    expect(code).toContain("_$for")
+    expect(code).toContain("(item, i)")
+    expect(code).toContain('document.createElement("li")')
+    expect(code).toContain("return _el0;")
+  })
+
+  test("단일 파라미터만으로도 동작한다", () => {
+    const eachExpr = ts.factory.createArrowFunction(
+      undefined, undefined, [], undefined,
+      ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+      ts.factory.createCallExpression(ts.factory.createIdentifier("items"), undefined, [])
+    )
+    const expr = forCallExpr(eachExpr, ["item"], [], "_el0")
+    const code = toCode(expr)
+    expect(code).toContain("item =>")
+    expect(code).not.toContain("(item, i)")
   })
 })
 

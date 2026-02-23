@@ -38,3 +38,9 @@ export function generateVarName(prefix: string): string {
 export function resetCounter(): void {
   counter = 0
 }
+
+const CONTROL_FLOW_TAGS = new Set(["Show", "For"])
+
+export function isControlFlow(tagName: string): boolean {
+  return CONTROL_FLOW_TAGS.has(tagName)
+}
